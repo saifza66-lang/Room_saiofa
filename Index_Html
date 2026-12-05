@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منيو روم سيوفه</title>
+<style>
+:root{--ink:#241a2e;--mut:#6b6275;--line:#e7e1ee;--bg:#fcfbfa;--pur:#2b1670;--pur2:#6d28d9;--cy:#22d3ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(135deg,#1a1033 0%,#2b1670 55%,#0b6e8a 100%);color:#fff;border-radius:14px;padding:28px 20px;text-align:center;box-shadow:inset 0 0 0 1px #7c5cff55}
+.hero h1{margin:0 0 4px;font-size:34px;font-weight:800;text-shadow:0 0 14px #22d3ee99,0 0 2px #fff}
+.hero p{margin:0 0 14px;color:#c9c3ff}
+.pill{display:inline-block;padding:8px 16px;border-radius:999px;background:var(--cy);color:#0b1020;font-weight:700;font-size:14px}
+.note{border-right:3px solid var(--line);padding:4px 12px;margin:20px 0;color:var(--mut)}
+.note b{color:var(--ink);display:block}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.tab{min-height:44px;padding:0 16px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;cursor:pointer;color:var(--ink)}
+.tab.on{background:#76a99b;color:#fff;border-color:#76a99b}
+h2{font-size:22px;margin:24px 0 4px;font-weight:600}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.info{flex:1;min-width:0}.nm{font-weight:700}.dt{color:var(--mut);font-size:14px}.pr{color:var(--pur2);font-weight:700}
+.qty{display:flex;align-items:center;gap:8px}
+.b{min-height:44px;min-width:44px;border:1px solid var(--pur2);background:#fff;color:var(--pur2);border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.add{padding:0 18px;background:var(--pur);color:#fff;border-color:var(--pur);min-height:44px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.num{min-width:24px;text-align:center;font-weight:700}
+.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tot{border-bottom:0;font-weight:700;font-size:17px}
+label{display:block;color:var(--mut);margin:14px 0 4px;font-size:14px}
+input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font:inherit;background:#fff}
+.send{display:block;margin-top:18px;text-align:center;min-height:48px;line-height:48px;background:#4a3430;color:#fff;border-radius:6px;text-decoration:none;font-weight:700}
+.send.off{background:#cfc8d6;pointer-events:none}
+.clear{margin-top:8px;background:none;border:0;font:inherit;color:var(--mut);cursor:pointer;min-height:44px}
+.empty{color:var(--mut);padding:8px 0}
+footer{color:var(--mut);font-size:13px;margin:28px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero"><h1>روم سيوفه</h1><p>بلايستيشن · مشروبات طاقة · عصاير</p><div class="pill" id="pill">اختار واطلب على واتساب</div></div>
+<div class="note"><b>أسعار تجريبية</b>الأسعار في المنيو دي للتجربة وبتتعدل بسهولة قبل التشغيل.</div>
+<div class="tabs" id="tabs"></div>
+<div id="menu"></div>
+<h2>طلبك وحجزك</h2>
+<div id="cart"></div>
+<label for="nm">الاسم</label><input id="nm">
+<label for="wh">اليوم والساعة اللي عايز تحجز فيها (لو فيه حجز)</label><input id="wh">
+<label for="nt">ملاحظات (اختياري)</label><input id="nt">
+<a class="send off" id="send" href="#">إرسال الطلب والحجز على واتساب</a>
+<button class="clear" id="clr" type="button" hidden>مسح الطلب</button>
+<footer>الأصناف والأسعار هنا للتجربة فقط. الضغط على إرسال يفتح واتساب بالطلب جاهز، وتضغط إرسال هناك. الحجز بيتأكد برد من الروم.</footer>
+</div>
+<script>
+// ===== إعدادات سهلة التعديل =====
+var WHATSAPP = '201556687987';   // رقم واتساب الروم (بصيغة دولية من غير +)
+var NAME = 'روم سيوفه';
+var MENU = [
+ {key:'ps',label:'حجز بلايستيشن',items:[
+  [1,'ساعة بلايستيشن 5','جهاز + دراع تاني، سعر الساعة',60,'/ الساعة'],
+  [2,'ساعة بلايستيشن 4','جهاز + دراع تاني، سعر الساعة',40,'/ الساعة'],
+  [3,'باقة 3 ساعات بلايستيشن 5','بدل 180، وفّر 15',165,''],
+  [4,'باقة 5 ساعات بلايستيشن 5','بدل 300، وفّر 30',270,''],
+  [5,'باقة 3 ساعات بلايستيشن 4','بدل 120، وفّر 10',110,'']]},
+ {key:'energy',label:'مشروبات طاقة',items:[
+  [6,'ريد بُل','علبة 250 مل',75,''],
+  [7,'ريد بُل شوجر فري','علبة 250 مل',75,''],
+  [8,'مونستر','علبة 500 مل',70,''],
+  [9,'باور هورس','علبة 250 مل',60,''],
+  [10,'ستينج','زجاجة',30,'']]},
+ {key:'juice',label:'عصاير',items:[
+  [11,'عصير برتقان','فريش',40,''],
+  [12,'عصير مانجو','فريش',50,''],
+  [13,'عصير ليمون بالنعناع','فريش',35,''],
+  [14,'عصير فراولة','فريش',50,''],
+  [15,'عصير جوافة','فريش',40,''],
+  [16,'كوكتيل فواكه','خلطة اليوم',55,'']]}
+];
+// ===== الكود =====
+var cart={}, cat='all', all=[], psIds=[];
+MENU.forEach(function(c){c.items.forEach(function(i){all.push({id:i[0],name:i[1],detail:i[2],price:i[3],unit:i[4],cat:c.key});if(c.key==='ps')psIds.push(i[0]);});});
+function $(id){return document.getElementById(id);}
+function money(n){return n+' ج.م';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function change(id,d){var q=Math.max(0,(cart[id]||0)+d);if(q===0)delete cart[id];else cart[id]=q;render();}
+function msg(){
+ var ch=all.filter(function(i){return cart[i.id];}),ps=ch.filter(function(i){return psIds.indexOf(i.id)>-1;}),dr=ch.filter(function(i){return psIds.indexOf(i.id)<0;});
+ var t=ch.reduce(function(s,i){return s+cart[i.id]*i.price;},0),p=['طلب جديد من منيو '+NAME,''];
+ function ln(i){return '- '+cart[i.id]+' × '+i.name+' = '+money(cart[i.id]*i.price);}
+ if(ps.length){p.push('حجز بلايستيشن:');ps.forEach(function(i){p.push(ln(i));});p.push('');}
+ if(dr.length){p.push('مشروبات:');dr.forEach(function(i){p.push(ln(i));});p.push('');}
+ p.push('الإجمالي: '+money(t));
+ if($('nm').value.trim())p.push('الاسم: '+$('nm').value.trim());
+ if($('wh').value.trim())p.push('اليوم والساعة: '+$('wh').value.trim());
+ if($('nt').value.trim())p.push('ملاحظات: '+$('nt').value.trim());
+ return p.join('\n');
+}
+function render(){
+ var tabs=[{key:'all',label:'الكل'}].concat(MENU.map(function(c){return {key:c.key,label:c.label};}));
+ $('tabs').innerHTML=tabs.map(function(t){return '<button type="button" class="tab'+(t.key===cat?' on':'')+'" data-k="'+t.key+'">'+t.label+'</button>';}).join('');
+ $('menu').innerHTML=MENU.filter(function(c){return cat==='all'||c.key===cat;}).map(function(c){
+  return '<h2>'+c.label+'</h2>'+all.filter(function(i){return i.cat===c.key;}).map(function(i){
+   var q=cart[i.id];
+   return '<div class="item"><div class="info"><div class="nm">'+esc(i.name)+'</div><div class="dt">'+esc(i.detail)+'</div><div class="pr">'+money(i.price)+(i.unit?' '+i.unit:'')+'</div></div><div class="qty">'+
+   (q?'<button type="button" class="b" data-id="'+i.id+'" data-d="-1" aria-label="تقليل">−</button><span class="num">'+q+'</span><button type="button" class="b" data-id="'+i.id+'" data-d="1" aria-label="زيادة">+</button>'
+     :'<button type="button" class="add" data-id="'+i.id+'" data-d="1">'+(c.key==='ps'?'احجز':'أضف')+'</button>')+'</div></div>';}).join('');}).join('');
+ var ch=all.filter(function(i){return cart[i.id];}),n=ch.reduce(function(s,i){return s+cart[i.id];},0),t=ch.reduce(function(s,i){return s+cart[i.id]*i.price;},0);
+ $('pill').textContent=n?n+' في الطلب · '+money(t):'اختار واطلب على واتساب';
+ $('cart').innerHTML=ch.length?ch.map(function(i){return '<div class="line"><span>'+cart[i.id]+' × '+esc(i.name)+'</span><strong>'+money(cart[i.id]*i.price)+'</strong></div>';}).join('')+'<div class="line tot"><span>الإجمالي</span><span>'+money(t)+'</span></div>':'<div class="empty">الطلب فاضي. اضغط احجز أو أضف على أي صنف.</div>';
+ $('clr').hidden=!ch.length;
+ upd();
+}
+function upd(){var s=$('send'),has=Object.keys(cart).length>0;s.className='send'+(has?'':' off');s.href=has?'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg()):'#';}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k){cat=b.dataset.k;render();}
+ else if(b.dataset.id){change(+b.dataset.id,+b.dataset.d);}
+ else if(b.id==='clr'){cart={};render();}
+});
+['nm','wh','nt'].forEach(function(id){$(id).addEventListener('input',upd);});
+render();
+</script>
+</body>
+</html>
